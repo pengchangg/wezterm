@@ -1,6 +1,6 @@
 # WezTerm 配置说明（Windows / macOS）
 
-跨平台 WezTerm 配置：共用外观与 `Ctrl+Shift` 快捷键，通过 `platform.lua` 按系统分支处理 Shell、启动菜单、窗口按钮与 GPU，通过被 Git 忽略的 `local.lua` 保存本机路径和远程主机。默认禁用 WezTerm 自带快捷键，改用本仓库定义的绑定。
+跨平台 WezTerm 配置：共用外观与 `Ctrl+Shift` 快捷键，通过 `platform.lua` 按系统分支处理 Shell、启动菜单与 GPU，通过被 Git 忽略的 `local.lua` 保存本机路径和远程主机。默认禁用 WezTerm 自带快捷键，改用本仓库定义的绑定。
 
 ## 文件结构
 
@@ -21,7 +21,8 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 |----|---------|-------|
 | `default_prog` | PATH 中的 PowerShell 7，可由 `local.lua` 覆盖 | **不设置**，跟随系统登录 Shell |
 | 启动菜单 | `Wsl-Arch` + `local.lua` 本机启动项 | `local.lua` 本机启动项（无 WSL） |
-| 标题按钮 | 靠右，`Gnome` 风格（图标更易辨认） | 靠左，`MacOsNative` |
+| 窗口装饰 | `INTEGRATED_BUTTONS\|RESIZE`（按钮画进标签栏，无原生标题栏） | 同左 |
+| 标题按钮 | 仅关闭；`Gnome` 风格，靠右 | 仅关闭；`MacOsNative` 风格，靠左 |
 | GPU 后端 | Dx12 → Vulkan → Gl | Metal |
 | 快捷键 | `Ctrl+Shift` 等 | 同上 + 常用 `Cmd` 等价绑定 |
 
@@ -31,23 +32,25 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 - 字体（两台均需安装同名家族）：
   - **CaskaydiaCove Nerd Font**（主字体）
   - **Symbols Nerd Font**（符号回退）
-- Windows：PATH 中有 PowerShell 7 的 `pwsh.exe`；若使用 WSL 启动项，PATH 中需有 `wsl`
-- Windows / macOS：若在本机启动菜单中使用 `tssh`，PATH 中需有对应命令
+- Windows：PATH 中有 PowerShell 7 的 `pwsh.exe`；若使用 WSL 启动项，PATH 中需有 `wsl`。`local.lua` 也可改用便携版 `pwsh.exe` 的绝对路径，此时该目录必须存在
+- Windows / macOS：启动菜单中的远程主机命令（`ssh`，或自行配置的 `tssh`）需在 PATH 中
 
 ## 外观与行为（`config.lua`）
 
 | 项 | 当前值 |
 |----|--------|
-| 配色 | `Tokyo Night` |
+| 配色 | `Catppuccin Mocha` |
 | 字体 | `CaskaydiaCove Nerd Font` |
 | 字号 | `12` |
 | 行高 | `1.2` |
-| 光标 | `BlinkingBlock`，闪烁 1000ms |
-| 标签栏 | 顶部；`INTEGRATED_BUTTONS` 合并窗口按钮；非 fancy、最大宽度 18 |
+| 光标 | `BlinkingBlock`，闪烁 1000ms，反色显示 |
+| 标签栏 | 顶部；非 fancy、最大宽度 18 |
 | 窗口装饰 | `INTEGRATED_BUTTONS\|RESIZE` |
+| 集成标题按钮 | 仅 `Close`；Windows 用 `Gnome` 风格靠右，macOS 用原生风格靠左 |
 | 默认目录 | 用户主目录 |
 | 关闭确认 | 开启；常见 shell 进程可跳过确认 |
 | 渲染 | `WebGpu` |
+| 状态栏刷新间隔 | `500` ms |
 
 ## GPU（`gpu.lua` + `config.lua`）
 
@@ -58,20 +61,21 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 - 加载配置时电量低于 35% 使用 `LowPower`，否则使用 `HighPerformance`
 - 电量变化不会动态迁移正在使用的渲染器；重载配置或重启 WezTerm 后重新选择
 
+## 状态栏与标签标题（`wezterm.lua`）
+
+状态栏由 `update-status` 事件绘制，按 `status_update_interval`（500ms）刷新，只读取 WezTerm API，不执行外部监控命令。
+
+- **左侧**：当前键位表名（如 `COPY_MODE` / `SEARCH_MODE`），无模式时清空；用于确认 Copy / Search 是否仍处于激活状态。
+- **右侧**：有电池时显示 `AC 87%` / `BAT 42%` 形式的电量，充电或满电标记为 `AC`，否则 `BAT`；电量低于 50% 转黄、低于 20% 转红。无电池设备（如台式机）不显示。
+- **重载提示**：配置重载成功时右侧临时替换为绿色 `RELOADED`，约 1.5 秒后恢复电池显示；连续重载时以最新一次为准，不会提前清除提示。
+
+标签标题由 `format-tab-title` 自定义为 `序号:名称`：优先使用 `F2` 手动设置的名字，否则取活动窗格标题并去掉 `.exe` 后缀，超宽时右侧截断（retro 标签栏下生效）。
+
+> 右上角只保留关闭按钮：retro 标签栏的绘制高度约 18px，集成的最小化（小点）和最大化（细线）在这个高度下几乎无法辨认，也容易误点。最小化用 `Win+D`，最大化双击标签栏空白处。`window_frame.font` / `integrated_title_button_style` 等选项实测无法改变这两个字形的尺寸，只有换成 fancy 标签栏才会按完整字形绘制。
+
 ## 快捷键（`keys.lua`）
 
-已关闭 WezTerm 默认快捷键（`disable_default_key_bindings = true`）。无 Leader 键。
-
-进入 Copy / Search 时，左侧会显示 `COPY_MODE` / `SEARCH_MODE`。
-
-标签栏右侧按窗口宽度自适应显示：
-
-- 宽窗口（至少 110 列）：远程上下文、当前目录最后两级、电池和完整日期时间；
-- 中等窗口（80–109 列）：当前目录名、电池和时间；
-- 窄窗口（少于 80 列）：电池和时间；无电池时只显示时间；
-- 配置重载成功时，短暂显示 `RELOADED`，同时保留完整日期时间。
-
-主目录会缩写为 `~`，长路径会截断。远程主机名依赖 Shell 通过 OSC 7 上报当前目录，也会尝试使用非本地 WezTerm domain；无法识别时自动省略。状态栏只读取 WezTerm API，不执行外部监控命令。
+已关闭 WezTerm 默认快捷键（`disable_default_key_bindings = true`）。无 Leader 键。进入 Copy / Search 时，左侧状态栏会显示对应模式名。
 
 ### 全局常用（两台）
 
@@ -97,10 +101,7 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 | `Ctrl+Shift+P` | 命令面板 |
 | `Ctrl+Shift+R` | 重载配置（成功后右侧显示 `RELOADED` 约 1.5 秒） |
 | `Ctrl+Shift+N` | 新窗口 |
-| `Ctrl+Shift+L` | Debug Overlay |
-| `Ctrl+Shift+Space` | Quick Select |
-| `Ctrl+Shift+O` | Quick Select 打开 URL（输入高亮前缀） |
-| `Ctrl+Shift+U` | 字符选择 |
+| `Ctrl+Insert` / `Ctrl+Shift+Insert` | 复制到 / 粘贴自 Primary Selection（仅 X11 生效，Windows / macOS 无作用） |
 | `Alt+Enter` | 全屏 |
 | `Alt+Shift+T` | Launcher（模糊搜索） |
 | `PageUp` / `PageDown` | 按页滚动 |
@@ -120,7 +121,7 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 
 ### Copy Mode（`Ctrl+Shift+X`）
 
-Vim 风格移动与选择：`HJKL`、词跳转、`V/v/Ctrl+V` 选区、`Y` 复制并退出等。`Esc` 退出。
+Vim 风格移动与选择：`h/j/k/l`、`w`/`b`/`e` 词跳转、`f`/`t`/`F`/`T` 字符跳转、`v`/`V`/`Ctrl+v` 字符/行/块选区、`y` 复制并退出。`Esc` 退出。
 
 ### Search Mode（`Ctrl+Shift+F`）
 
@@ -134,11 +135,13 @@ Vim 风格移动与选择：`HJKL`、词跳转、`V/v/Ctrl+V` 选区、`Y` 复�
 
 ## 常见修改
 
-- **换配色**：改 `config.lua` 中 `color_scheme`（使用 WezTerm 内置方案名）
-- **换 Windows Shell**：在 `local.lua` 中设置 `default_prog`
+- **换配色**：改 `config.lua` 中 `color_scheme`（使用 WezTerm 内置方案名）；状态栏的电池 / 模式色值在 `wezterm.lua` 顶部的 `C` 表里，按需同步调整
+- **换 Windows Shell**：在 `local.lua` 中设置 `default_prog`；升级便携版 PowerShell 后记得同步更新其中的绝对路径
 - **换默认目录 / 字号**：在 `local.lua` 中设置 `default_cwd` / `font_size`
 - **固定 GPU 策略**：在 `local.lua` 中设置 `webgpu_power_preference` 为 `HighPerformance` 或 `LowPower`
 - **换主字体**：改 `config.font` 的 `family`
+- **改窗口按钮外观**：在 `config.lua` 调整 `integrated_title_button_style`（`Windows` / `Gnome` / macOS 的 `MacOsNative`）、`integrated_title_button_alignment`（`Left` / `Right`）和 `integrated_title_buttons`（按钮集合与顺序）；把 `window_decorations` 改成 `TITLE|RESIZE` 则退回系统原生标题栏
+- **改标签栏样式**：`config.use_fancy_tab_bar` —— `false`（当前，紧凑 retro；按钮会被压扁，所以只保留关闭），`true` 则为 fancy 且最小化/最大化字形完整
 - **改快捷键**：改 `keys.lua` 中 `M.keys`（macOS Cmd 段在文件后半）
 - **增删 SSH 主机**：改本机 `local.lua` 中的 `launch_menu`，例如 `{ label = "生产机", args = { "ssh", "prod" } }`（需本机 PATH 有对应命令）
 
@@ -159,7 +162,7 @@ wezterm --config-file wezterm.lua show-keys
 wezterm --config-file wezterm.lua ls-fonts
 ```
 
-也可打开 Debug Overlay 检查配置日志和实际使用的 GPU。
+配置加载错误会写入 WezTerm 日志（`local.lua` 校验失败、找不到 GPU 都会记录）。Debug Overlay 快捷键已移除，需要时可在 `keys.lua` 中自行加回 `Ctrl+Shift+L` → `act.ShowDebugOverlay`。
 
 ## 刻意未包含
 

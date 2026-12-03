@@ -41,39 +41,12 @@ M.keys = {
   { key = "Insert", mods = "SHIFT", action = act.PasteFrom "Clipboard" }, -- 粘贴（Shift+Insert）
   { key = "f", mods = "CTRL|SHIFT", action = act.Search "CurrentSelectionOrEmptyString" }, -- 搜索
   { key = "x", mods = "CTRL|SHIFT", action = act.ActivateCopyMode }, -- Copy Mode
-  { key = "Space", mods = "CTRL|SHIFT", action = act.QuickSelect }, -- 快速选择
-  {
-    key = "o",
-    mods = "CTRL|SHIFT",
-    -- 快速选择 URL 并用系统浏览器打开（纯键盘）
-    action = act.QuickSelectArgs {
-      label = "open url",
-      patterns = {
-        "https?://\\S+",
-      },
-      action = wezterm.action_callback(function(window, pane)
-        local url = window:get_selection_text_for_pane(pane)
-        wezterm.open_with(url)
-      end),
-    },
-  },
-  {
-    key = "u",
-    mods = "CTRL|SHIFT",
-    -- 字符选择面板
-    action = act.CharSelect {
-      copy_on_select = true,
-      copy_to = "ClipboardAndPrimarySelection",
-    },
-  },
   { key = "Insert", mods = "CTRL|SHIFT", action = act.PasteFrom "PrimarySelection" },
   { key = "Insert", mods = "CTRL", action = act.CopyTo "PrimarySelection" },
 
   ------------------------------------------------------------
   -- 杂项
   ------------------------------------------------------------
-  { key = "k", mods = "CTRL|SHIFT", action = act.ClearScrollback "ScrollbackOnly" }, -- 清空回滚缓冲
-  { key = "l", mods = "CTRL|SHIFT", action = act.ShowDebugOverlay }, -- 调试浮层
   { key = "p", mods = "CTRL|SHIFT", action = act.ActivateCommandPalette }, -- 命令面板
   { key = "r", mods = "CTRL|SHIFT", action = act.ReloadConfiguration }, -- 重载配置
   { key = "PageUp", mods = "", action = act.ScrollByPage(-1) }, -- 上翻一页

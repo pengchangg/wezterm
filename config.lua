@@ -100,6 +100,7 @@ end
 ------------------------------------------------------------
 -- 配色方案（WezTerm 内置名）
 config.color_scheme = "Catppuccin Mocha"
+-- config.color_scheme = 'Solarized Light (Gogh)'
 -- 粗体同时加亮 ANSI 颜色
 config.bold_brightens_ansi_colors = "BrightAndBold"
 -- 显示滚动条
@@ -118,7 +119,19 @@ config.cursor_thickness = 1
 -- 光标处反色显示，提高对比度
 config.force_reverse_video_cursor = true
 
+-- 窗口装饰：不使用原生标题栏，窗口按钮并入标签栏，保留边框缩放
 config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
+-- 集成标题按钮：Windows 用更易辨认的 Gnome 图标并靠右；macOS 保持原生风格、靠左
+if platform.is_macos then
+  config.integrated_title_button_alignment = "Left"
+  config.integrated_title_button_style = "MacOsNative"
+else
+  config.integrated_title_button_alignment = "Right"
+  config.integrated_title_button_style = "Gnome"
+end
+-- 只保留关闭按钮：retro 栏只有约 18px 绘制高度，最小化（点）和最大化（细线）
+-- 会被压得难以辨认且容易误点；最小化用 Win+D，最大化双击标签栏空白处。
+config.integrated_title_buttons = { "Close" }
 -- 关闭窗口时始终确认
 config.window_close_confirmation = "AlwaysPrompt"
 -- 这些退出码视为“干净退出”（如 Ctrl+C = 130）
