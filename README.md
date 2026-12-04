@@ -77,6 +77,8 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 
 已关闭 WezTerm 默认快捷键（`disable_default_key_bindings = true`）。无 Leader 键。进入 Copy / Search 时，左侧状态栏会显示对应模式名。
 
+打开终端里的链接有两条路：鼠标 `Ctrl+单击`（macOS `Cmd+单击`），或键盘 `Ctrl+Shift+O` 高亮所有 URL 后敲提示字母直接打开。`QuickSelectArgs` 的 `patterns` 可自行追加（如 `ssh://`、`file:///`），同时生效于速开。
+
 ### 全局常用（两台）
 
 | 快捷键 | 作用 |
@@ -96,6 +98,7 @@ local.lua.example # 本机覆盖模板；复制为 local.lua 后使用
 | `Ctrl+Shift+Z` | 窗格缩放切换 |
 | `Ctrl+Shift+X` | Copy Mode |
 | `Ctrl+Shift+F` | 搜索 |
+| `Ctrl+Shift+O` | 快速选择并用默认浏览器打开链接（敲提示字母，支持 `http(s)://` 与 `www.`） |
 | `Ctrl+Shift+S` | SSH 远程菜单（`launch_menu`） |
 | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | 字号增大 / 减小 / 重置 |
 | `Ctrl+Shift+P` | 命令面板 |

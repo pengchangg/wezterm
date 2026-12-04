@@ -41,6 +41,31 @@ M.keys = {
   { key = "Insert", mods = "SHIFT", action = act.PasteFrom "Clipboard" }, -- 粘贴（Shift+Insert）
   { key = "f", mods = "CTRL|SHIFT", action = act.Search "CurrentSelectionOrEmptyString" }, -- 搜索
   { key = "x", mods = "CTRL|SHIFT", action = act.ActivateCopyMode }, -- Copy Mode
+  {
+    key = "o",
+    mods = "CTRL|SHIFT",
+    -- 快速选择 URL 并用默认浏览器打开：输入高亮提示字母，全程键盘
+    action = act.QuickSelectArgs {
+      label = "open url",
+      patterns = {
+        "https?://[^\\s]+",
+        "www\\.[^\\s]+",
+      },
+      action = wezterm.action_callback(function(window, pane)
+        local url = window:get_selection_text_for_pane(pane)
+        if not url or url == "" then
+          return
+        end
+        -- 去掉紧跟链接的标点，避免把句号、右括号带进 URL
+        url = url:gsub("[%)%]%,;:%.!?'\"]+$", "")
+        -- www. 开头的补全协议，否则系统无法识别为链接
+        if url:match("^www%.") then
+          url = "https://" .. url
+        end
+        wezterm.open_with(url)
+      end),
+    },
+  },
   { key = "Insert", mods = "CTRL|SHIFT", action = act.PasteFrom "PrimarySelection" },
   { key = "Insert", mods = "CTRL", action = act.CopyTo "PrimarySelection" },
 
