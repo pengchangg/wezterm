@@ -2,6 +2,15 @@
 return {
   -- 默认使用 PATH 中的 pwsh.exe；便携版可在这里指定绝对路径。
   -- default_prog = { "D:\\Tools\\PowerShell\\pwsh.exe" },
+  --
+  -- 启用 pwsh 的 shell integration（提示符跳转、标签标题显示目录）：
+  -- default_prog = {
+  --   "pwsh.exe",
+  --   "-NoLogo",
+  --   "-NoExit",
+  --   "-Command",
+  --   ". 'C:\\Users\\你\\.config\\wezterm\\pwsh-integration.ps1'",
+  -- },
 
   -- default_cwd = "D:\\Code",
   -- font_size = 12,

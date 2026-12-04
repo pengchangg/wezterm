@@ -19,6 +19,17 @@ M.keys = {
   { key = "t", mods = "CTRL|SHIFT", action = act.SpawnTab "CurrentPaneDomain" }, -- 新建标签
   { key = "w", mods = "CTRL|SHIFT", action = act.CloseCurrentTab { confirm = true } }, -- 关闭标签
   { key = "q", mods = "CTRL|SHIFT", action = act.CloseCurrentPane { confirm = true } }, -- 关闭窗格
+  { key = "PageUp", mods = "CTRL|SHIFT", action = act.MoveTabRelative(-1) }, -- 当前标签左移
+  { key = "PageDown", mods = "CTRL|SHIFT", action = act.MoveTabRelative(1) }, -- 当前标签右移
+  { key = "b", mods = "CTRL|SHIFT", action = act.ShowTabNavigator }, -- 标签导航（模糊搜索跳转）
+  {
+    key = "h",
+    mods = "CTRL|SHIFT",
+    -- 快捷键速查：列出本配置全部绑定，可模糊过滤
+    action = act.ShowLauncherArgs { title = "快捷键", flags = "FUZZY|KEY_ASSIGNMENTS" },
+  },
+  { key = "a", mods = "CTRL|SHIFT", action = act.ToggleAlwaysOnTop }, -- 窗口置顶切换
+  { key = "g", mods = "CTRL|SHIFT", action = act.Hide }, -- 隐藏窗口（任务栏可恢复）
   {
     key = "F2",
     mods = "",
@@ -121,6 +132,16 @@ M.keys = {
   { key = "RightArrow", mods = "CTRL|SHIFT", action = act.AdjustPaneSize { "Right", 2 } }, -- 向右调大小
   { key = "UpArrow", mods = "CTRL|SHIFT", action = act.AdjustPaneSize { "Up", 2 } }, -- 向上调大小
   { key = "DownArrow", mods = "CTRL|SHIFT", action = act.AdjustPaneSize { "Down", 2 } }, -- 向下调大小
+  { key = "r", mods = "CTRL|ALT", action = act.RotatePanes "Clockwise" }, -- 顺时针轮转窗格
+
+  ------------------------------------------------------------
+  -- 滚动 / 提示符跳转
+  ------------------------------------------------------------
+  { key = "k", mods = "CTRL|SHIFT", action = act.ScrollByLine(-1) }, -- 向上滚动一行
+  { key = "j", mods = "CTRL|SHIFT", action = act.ScrollByLine(1) }, -- 向下滚动一行
+  -- 提示符跳转依赖 Shell 上报 OSC 133（见 pwsh-integration.ps1）
+  { key = "u", mods = "CTRL|SHIFT", action = act.ScrollToPrompt(-1) }, -- 跳上一个提示符
+  { key = "d", mods = "CTRL|SHIFT", action = act.ScrollToPrompt(1) }, -- 跳下一个提示符
 }
 
 -- Shift+F1 … F24：直接跳到对应标签（从 0 起算）
@@ -129,6 +150,16 @@ for i = 1, 24 do
     key = "F" .. i,
     mods = "SHIFT",
     action = act.ActivateTab(i - 1),
+  }
+end
+
+-- Ctrl+Alt+1 … 9：跳到当前标签内的第 1 … 9 个窗格
+-- （ActivatePaneByIndex 的索引固定从 0 起算，与界面显示的编号无关）
+for i = 1, 9 do
+  M.keys[#M.keys + 1] = {
+    key = tostring(i),
+    mods = "CTRL|ALT",
+    action = act.ActivatePaneByIndex(i - 1),
   }
 end
 
